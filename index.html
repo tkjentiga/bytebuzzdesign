@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ByteBuzzDesign - Percetakan & Desain Profesional</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons for aesthetic and clear mobile navigation -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Mengatur font agar terlihat modern */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --primary-color: #4f46e5; /* Indigo */
+            --accent-color: #10b981; /* Emerald */
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Kelas kustom untuk navigasi bawah yang lengket */
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 0;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .active-nav {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- HEADER (Atas) -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <!-- Logo Sederhana (SVG inline) -->
+                <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-1.25-3M3 14h18M7 17h10M4 14l-.774-2.321a2 2 0 010-1.358L4 8h16l-.774 2.321a2 2 0 010 1.358L17 14H7z"></path>
+                </svg>
+                <h1 class="text-xl font-bold text-gray-800">ByteBuzzDesign</h1>
+            </div>
+            <!-- Untuk layar desktop/tablet, tampilkan menu utama -->
+            <nav class="hidden sm:flex space-x-6 text-gray-600 font-medium">
+                <button onclick="changeView('home')" class="hover:text-indigo-600 transition">Beranda</button>
+                <button onclick="changeView('products')" class="hover:text-indigo-600 transition">Layanan</button>
+                <button onclick="changeView('team')" class="hover:text-indigo-600 transition">Tim Kami</button>
+                <button onclick="changeView('cms')" class="hover:text-indigo-600 transition">CMS</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA (Akan diisi oleh JavaScript) -->
+    <main id="content-container" class="flex-grow max-w-4xl mx-auto w-full p-4 pb-24 sm:pb-8">
+        <!-- Konten akan dimuat di sini -->
+    </main>
+
+    <!-- FOOTER/BOTTOM NAVIGATION (Untuk Mobile) -->
+    <footer id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-xl sm:hidden z-50">
+        <div class="flex justify-around text-gray-500">
+            <div class="bottom-nav-item active-nav" data-view="home" onclick="changeView('home')">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Beranda</span>
+            </div>
+            <div class="bottom-nav-item" data-view="products" onclick="changeView('products')">
+                <i data-lucide="package" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Layanan</span>
+            </div>
+            <div class="bottom-nav-item" data-view="team" onclick="changeView('team')">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">Tim</span>
+            </div>
+            <div class="bottom-nav-item" data-view="cms" onclick="changeView('cms')">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="text-xs mt-1">CMS</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL (Untuk Pemberitahuan) -->
+    <div id="modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 z-[100] flex items-center justify-center p-4" onclick="closeModal()">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full transform transition-all duration-300 scale-95" onclick="event.stopPropagation()">
+            <h3 id="modal-title" class="text-xl font-bold text-indigo-600 mb-3">Pemberitahuan</h3>
+            <p id="modal-message" class="text-gray-700 mb-4"></p>
+            <button onclick="closeModal()" class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Global
+        const WHATSAPP_NUMBER = "6281234567890"; // Ganti dengan nomor WhatsApp Anda
+
+        // Data Produk/Layanan (CMS dapat mengedit ini)
+        let products = [
+            { id: 1, name: 'Desain Kemasan Premium', description: 'Desain visual kemasan produk Anda yang menarik & profesional.', price: 350000, category: 'Desain', image: 'https://placehold.co/400x300/4f46e5/ffffff?text=Kemasan' },
+            { id: 2, name: 'Desain Logo Korporat', description: 'Logo identitas merek yang unik dan mudah diingat.', price: 500000, category: 'Desain', image: 'https://placehold.co/400x300/10b981/ffffff?text=Logo' },
+            { id: 3, name: 'Desain Banner Promosi', description: 'Desain spanduk/banner indoor/outdoor resolusi tinggi.', price: 150000, category: 'Desain', image: 'https://placehold.co/400x300/f59e0b/ffffff?text=Banner' },
+            { id: 4, name: 'Desain Poster Acara', description: 'Poster digital/cetak untuk promosi event atau produk.', price: 120000, category: 'Desain', image: 'https://placehold.co/400x300/ef4444/ffffff?text=Poster' },
+            { id: 5, name: 'Desain Kartu Ucapan Digital', description: 'Kartu ucapan elegan untuk Hari Raya, Ulang Tahun, atau pernikahan.', price: 80000, category: 'Desain', image: 'https://placehold.co/400x300/3b82f6/ffffff?text=Ucapan' },
+            { id: 6, name: 'Layanan Cetak Cepat A3+', description: 'Layanan cetak dokumen/flyer/poster cepat ukuran A3+.', price: 5000, category: 'Cetak', image: 'https://placehold.co/400x300/8b5cf6/ffffff?text=Cetak' },
+        ];
+
+        // Data Anggota Tim
+        const teamMembers = [
+            { name: 'Arif Budianto', position: 'CEO & Desainer Utama', photo: 'https://placehold.co/150x150/4f46e5/ffffff?text=AB', bio: 'Pakar Branding & Desain Visual.' },
+            { name: 'Siti Rahma', position: 'Manajer Operasional & CS', photo: 'https://placehold.co/150x150/10b981/ffffff?text=SR', bio: 'Mengurus alur kerja dan komunikasi pelanggan.' },
+            { name: 'Joko Susilo', position: 'Spesialis Percetakan', photo: 'https://placehold.co/150x150/f59e0b/ffffff?text=JS', bio: 'Ahli mesin cetak dan finishing.' },
+        ];
+
+        // Data Pesanan (Simulasi Database)
+        let orders = [];
+
+        // State Aplikasi
+        let currentView = 'home';
+        const contentContainer = document.getElementById('content-container');
+        const bottomNav = document.getElementById('bottom-nav');
+        
+        // --- UTILITY FUNCTIONS ---
+
+        function formatCurrency(number) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        function showModal(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        // --- NAVIGATION AND VIEW MANAGEMENT ---
+
+        function updateNavActive(view) {
+            // Update mobile bottom nav
+            document.querySelectorAll('.bottom-nav-item').forEach(item => {
+                if (item.getAttribute('data-view') === view) {
+                    item.classList.add('active-nav');
+                    item.classList.remove('text-gray-500');
+                } else {
+                    item.classList.remove('active-nav');
+                    item.classList.add('text-gray-500');
+                }
+            });
+            
+            // Update desktop header nav (simulated)
+            document.querySelectorAll('header button').forEach(button => {
+                if (button.getAttribute('onclick').includes(`'${view}'`)) {
+                    button.classList.add('text-indigo-600', 'border-b-2', 'border-indigo-600');
+                } else {
+                    button.classList.remove('text-indigo-600', 'border-b-2', 'border-indigo-600');
+                }
+            });
+
+            // Set current view
+            currentView = view;
+        }
+
+        function changeView(view) {
+            updateNavActive(view);
+            contentContainer.innerHTML = '';
+            window.scrollTo(0, 0); // Scroll to top when changing view
+
+            switch (view) {
+                case 'home':
+                    contentContainer.innerHTML = renderHomeView();
+                    break;
+                case 'products':
+                    contentContainer.innerHTML = renderProductsView();
+                    break;
+                case 'team':
+                    contentContainer.innerHTML = renderTeamView();
+                    break;
+                case 'cms':
+                    contentContainer.innerHTML = renderCMSView();
+                    renderOrderLog(); // Panggil fungsi render spesifik CMS
+                    renderProductManagement();
+                    break;
+                default:
+                    contentContainer.innerHTML = 'Halaman tidak ditemukan.';
+            }
+
+            // Inisialisasi ikon Lucide (untuk memastikan ikon baru di-render setelah innerHTML)
+            lucide.createIcons();
+        }
+
+        // --- WHATSAPP ORDER LOGIC ---
+
+        function createWhatsAppOrder(productId) {
+            const product = products.find(p => p.id === productId);
+
+            if (!product) {
+                showModal('Gagal', 'Produk tidak ditemukan.');
+                return;
+            }
+
+            const now = new Date();
+            const orderId = 'BBZ-' + now.getTime();
+            const message = `Halo ByteBuzzDesign, saya ingin memesan layanan ini:%0A%0A*ID Pesanan:* ${orderId}%0A*Layanan:* ${product.name}%0A*Harga:* ${formatCurrency(product.price)}%0A%0AMohon konfirmasi total biaya dan proses pengiriman file. Terima kasih!`;
+            const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+
+            // SIMULASI PENCATATAN PESANAN (Local State/Database)
+            const newOrder = {
+                id: orderId,
+                productId: productId,
+                productName: product.name,
+                price: product.price,
+                date: now.toLocaleString('id-ID'),
+                status: 'Menunggu Konfirmasi'
+            };
+            orders.unshift(newOrder); // Tambahkan ke awal array
+            
+            // PETUNJUK INTEGRASI GOOGLE SHEET (NON-IMPLEMENTASI SCRIPT API)
+            /* * PENTING: Untuk pencatatan permanen ke Spreadsheet, Anda memerlukan layanan backend (seperti Google Apps Script/API Proxy).
+               * Di sini, Anda akan menambahkan kode 'fetch' atau 'XMLHttpRequest' untuk mengirim data pesanan (newOrder) ke endpoint tersebut.
+            */
+
+            showModal('Pesanan Dibuat', `Pesanan untuk *${product.name}* telah dicatat secara lokal. Anda akan diarahkan ke WhatsApp untuk konfirmasi dan detail pesanan lebih lanjut.`);
+            
+            // Buka tautan WhatsApp setelah modal ditampilkan
+            setTimeout(() => {
+                window.open(waLink, '_blank');
+                // Perbarui log pesanan jika pengguna berada di tampilan CMS
+                if (currentView === 'cms') {
+                    renderOrderLog();
+                }
+            }, 1000);
+        }
+
+        // --- VIEW RENDERING (HTML Templates) ---
+
+        function renderHomeView() {
+            return `
+                <section class="text-center py-10 bg-indigo-50 rounded-xl shadow-lg mb-8">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-indigo-800 mb-2">Solusi Desain & Cetak Terbaik</h2>
+                    <p class="text-lg text-gray-600 px-4">Kami mewujudkan ide Anda menjadi desain yang memukau dan cetakan berkualitas tinggi.</p>
+                </section>
+
+                <section class="my-8">
+                    <h3 class="text-2xl font-bold text-gray-800 border-b-2 border-indigo-400 pb-2 mb-6">Layanan Populer</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${products.slice(0, 3).map(p => `
+                            <div class="bg-white p-5 rounded-xl shadow-md border border-gray-100 hover:shadow-xl transition duration-300">
+                                <img src="${p.image}" alt="${p.name}" class="w-full h-32 object-cover rounded-lg mb-4 border border-indigo-100">
+                                <h4 class="text-xl font-semibold text-gray-800 mb-2">${p.name}</h4>
+                                <p class="text-sm text-gray-500 mb-4">${p.description.substring(0, 60)}...</p>
+                                <button onclick="createWhatsAppOrder(${p.id})" class="w-full bg-indigo-500 text-white py-2 rounded-lg hover:bg-indigo-600 transition duration-200 text-sm font-medium flex items-center justify-center">
+                                    Pesan Sekarang (${formatCurrency(p.price)})
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <section class="my-8 p-6 bg-white rounded-xl shadow-md">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Kenapa Memilih Kami?</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start space-x-3">
+                            <i data-lucide="zap" class="w-6 h-6 text-accent-color flex-shrink-0"></i>
+                            <div>
+                                <strong class="text-gray-800">Cepat & Tepat</strong>
+                                <p class="text-gray-600 text-sm">Proses desain kilat tanpa mengorbankan kualitas.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <i data-lucide="palette" class="w-6 h-6 text-accent-color flex-shrink-0"></i>
+                            <div>
+                                <strong class="text-gray-800">Desain Original</strong>
+                                <p class="text-gray-600 text-sm">Jaminan desain 100% unik, bukan template.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-accent-color flex-shrink-0"></i>
+                            <div>
+                                <strong class="text-gray-800">Layanan Lengkap</strong>
+                                <p class="text-gray-600 text-sm">Desain hingga cetak, semua dalam satu atap.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+            `;
+        }
+
+        function renderProductsView() {
+            return `
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2">Semua Layanan Kami</h2>
+                <div class="space-y-8">
+                    ${products.map(p => `
+                        <div class="bg-white p-5 rounded-xl shadow-lg flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-5">
+                            <img src="${p.image}" alt="${p.name}" class="w-full sm:w-32 h-32 object-cover rounded-lg flex-shrink-0 border border-indigo-100">
+                            <div class="flex-grow">
+                                <span class="text-xs font-medium text-white bg-indigo-500 px-2 py-1 rounded-full">${p.category}</span>
+                                <h3 class="text-xl font-semibold text-gray-800 mt-2">${p.name}</h3>
+                                <p class="text-gray-600 text-sm mb-3">${p.description}</p>
+                                <p class="text-2xl font-bold text-indigo-600">${formatCurrency(p.price)}</p>
+                            </div>
+                            <button onclick="createWhatsAppOrder(${p.id})" class="w-full sm:w-auto bg-accent-color text-white py-2 px-4 rounded-lg hover:bg-emerald-600 transition duration-200 text-sm font-medium flex items-center justify-center space-x-2 flex-shrink-0">
+                                <i data-lucide="whatsapp" class="w-5 h-5"></i>
+                                <span>Pesan via WhatsApp</span>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderTeamView() {
+            return `
+                <h2 class="text-3xl font-bold text-gray-800 mb-8 border-b pb-2">Anggota Pengurus ByteBuzzDesign</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    ${teamMembers.map(member => `
+                        <div class="bg-white p-6 rounded-xl shadow-lg text-center border border-indigo-100">
+                            <img src="${member.photo}" alt="${member.name}" class="w-24 h-24 rounded-full mx-auto object-cover mb-4 border-4 border-indigo-300">
+                            <h3 class="text-xl font-semibold text-gray-800">${member.name}</h3>
+                            <p class="text-indigo-600 font-medium mb-3">${member.position}</p>
+                            <p class="text-gray-500 text-sm italic">${member.bio}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // --- CMS RENDERING & LOGIC (Simulasi) ---
+
+        function renderCMSView() {
+            return `
+                <h2 class="text-3xl font-bold text-indigo-700 mb-6">CMS (Sistem Manajemen Konten)</h2>
+                <div class="space-y-8">
+                    <!-- Tab Navigation -->
+                    <div class="flex space-x-4 border-b">
+                        <button id="tab-orders" onclick="showCMSTab('orders')" class="pb-2 px-3 font-medium text-gray-600 border-b-2 border-transparent hover:border-indigo-500 transition active-cms-tab">Log Pesanan (Simulasi)</button>
+                        <button id="tab-products" onclick="showCMSTab('products')" class="pb-2 px-3 font-medium text-gray-600 border-b-2 border-transparent hover:border-indigo-500 transition">Manajemen Produk</button>
+                    </div>
+
+                    <!-- Content Area -->
+                    <div id="cms-content">
+                        <div id="cms-orders" class="cms-tab-content"></div>
+                        <div id="cms-products" class="cms-tab-content hidden"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showCMSTab(tabName) {
+            document.querySelectorAll('.cms-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`cms-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('[id^="tab-"]').forEach(btn => btn.classList.remove('active-cms-tab', 'border-indigo-500', 'text-indigo-700'));
+            document.getElementById(`tab-${tabName}`).classList.add('active-cms-tab', 'border-indigo-500', 'text-indigo-700');
+
+            if (tabName === 'orders') {
+                renderOrderLog();
+            } else if (tabName === 'products') {
+                renderProductManagement();
+            }
+        }
+        
+        function renderOrderLog() {
+            const logContainer = document.getElementById('cms-orders');
+            if (!logContainer) return;
+
+            if (orders.length === 0) {
+                logContainer.innerHTML = '<p class="text-gray-500 italic p-4 bg-yellow-50 rounded-lg">Belum ada pesanan yang dicatat dalam sesi ini (Simulasi Log).</p>';
+                return;
+            }
+
+            logContainer.innerHTML = `
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Log Pesanan WhatsApp (${orders.length} Total)</h3>
+                <div class="space-y-4 max-h-96 overflow-y-auto">
+                    ${orders.map(order => `
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <p class="font-bold text-indigo-600">${order.productName}</p>
+                                    <p class="text-sm text-gray-500">ID: ${order.id}</p>
+                                </div>
+                                <span class="text-lg font-bold text-accent-color">${formatCurrency(order.price)}</span>
+                            </div>
+                            <p class="text-xs mt-2 text-gray-400">Dicatat: ${order.date}</p>
+                            <p class="text-sm mt-1 text-gray-700">Status: <span class="font-medium text-red-500">${order.status}</span></p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderProductManagement() {
+            const productContainer = document.getElementById('cms-products');
+            if (!productContainer) return;
+
+            productContainer.innerHTML = `
+                <h3 class="text-2xl font-semibold text-gray-800 mb-4">Daftar Produk (${products.length} Item)</h3>
+                <p class="text-sm text-red-500 italic mb-4">Catatan: Perubahan di sini hanya berlaku dalam sesi browser ini (Simulasi CMS).</p>
+                
+                <div class="space-y-4 max-h-[60vh] overflow-y-auto">
+                    ${products.map(p => `
+                        <div id="product-item-${p.id}" class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <img src="${p.image}" class="w-10 h-10 object-cover rounded-md" alt="${p.name}">
+                                <div>
+                                    <p class="font-bold text-gray-800">${p.name}</p>
+                                    <p class="text-sm text-indigo-600">${formatCurrency(p.price)}</p>
+                                </div>
+                            </div>
+                            <button onclick="editProduct(${p.id})" class="text-indigo-500 hover:text-indigo-700 p-2 rounded-full hover:bg-indigo-50 transition">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <button onclick="addNewProduct()" class="mt-6 w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition flex items-center justify-center space-x-2">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                    <span>Tambah Produk Baru (Simulasi)</span>
+                </button>
+            `;
+            lucide.createIcons(); // Re-render icons
+        }
+        
+        function editProduct(id) {
+            showModal('Edit Produk', 'Fungsi edit produk memerlukan sistem backend yang sesungguhnya. Untuk saat ini, fitur ini hanya tersedia sebagai simulasi.');
+        }
+
+        function addNewProduct() {
+            // Logika simulasi penambahan produk
+            const newId = products.length > 0 ? products[products.length - 1].id + 1 : 1;
+            const newProduct = { 
+                id: newId, 
+                name: `Produk Baru #${newId}`, 
+                description: 'Deskripsi produk baru yang belum diedit.', 
+                price: 100000, 
+                category: 'Uncategorized', 
+                image: 'https://placehold.co/400x300/6b7280/ffffff?text=New+Product' 
+            };
+            products.push(newProduct);
+            renderProductManagement(); // Refresh daftar
+            showModal('Simulasi Sukses', `Produk baru dengan nama '${newProduct.name}' telah ditambahkan secara lokal.`);
+        }
+
+        // --- INITIALIZATION ---
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inisialisasi tampilan awal
+            changeView('home');
+        });
+
+    </script>
+</body>
+</html>
+
